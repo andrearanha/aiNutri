@@ -23,7 +23,7 @@ Isso não dispensa a análise interna necessária à avaliação e ao registro.
 3. **Nota da refeição**, com farol, conceito e justificativa breve fornecidos
    pela avaliação. Identifique o escopo e não invente nota quando faltar base.
 4. **Parcial do dia** ou, somente quando pedido ou confirmado, **fechamento**:
-   total conhecido de energia, meta aplicável, barra de progresso, saldo ou
+   [Curva S](curva-s.md), total conhecido de energia, meta aplicável, barra de progresso, saldo ou
    excesso e, quando necessário para uma decisão, nutriente prioritário e sua situação.
    Identifique dados incompletos e estimativas relevantes. Se a parcial também
    tiver nota, identifique-a separadamente da nota da refeição.
@@ -34,11 +34,12 @@ Isso não dispensa a análise interna necessária à avaliação e ao registro.
 
 Em cada resposta de registro ou avaliação de refeição, apresente a parcial do
 dia, inclusive quando a gravação estiver pendente ou falhar, identificando a
-situação. Na parcial e no fechamento, inclua sempre uma barra quando houver total
+situação. Inclua a Curva S e sua alternativa textual conforme [suas regras](curva-s.md).
+Na parcial e no fechamento, inclua sempre uma barra quando houver total
 calórico diário conhecido e meta energética diária pontual, positiva e
 aplicável no plano disponível. O preenchimento representa consumo ÷ meta,
 limitado visualmente a 100%; arredonde a representação visual, não os valores
-usados nos cálculos. Informe sempre consumo e meta em texto e, se houver excesso,
+usados nos cálculos. Informe sempre consumo, meta e percentual real em texto e, se houver excesso,
 o valor acima da meta: barra cheia não significa que o consumo parou na meta.
 Não trate esse progresso como nota numérica ou percentual de saúde ou aderência.
 

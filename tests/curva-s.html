@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Testes da Curva S</title></head>
+<body><h1>Testes da Curva S</h1><pre id="result">Executando…</pre>
+<iframe id="subject" src="../src/skills/aiNutri-core/references/curva-s.html" title="Componente em teste" style="width:375px;height:700px"></iframe>
+<script>
+document.getElementById('subject').addEventListener('load', () => {
+ const frame=document.getElementById('subject'), w=frame.contentWindow, doc=frame.contentDocument, run=w.aiNutriCurvaS.render;
+ const output=[], test=(name,fn)=>{try{fn();output.push('PASS '+name)}catch(e){output.push('FAIL '+name+': '+e.message)}};
+ const ok=(v,msg='verificação falhou')=>{if(!v)throw Error(msg)}, eq=(a,b)=>ok(a===b,`${a} != ${b}`);
+ const plan=[{nome:'Café',inicio:480,fim:510,kcal:432},{nome:'Almoço',inicio:720,fim:750,kcal:596},{nome:'Lanche',inicio:960,fim:980,kcal:112},{nome:'Jantar',inicio:1140,fim:1170,kcal:410}];
+ const base=()=>({data:'2026-09-15',meta:1700,consumos:[],plano:structuredClone(plan),referencia:'plano',explicacaoVista:false});
+ const event=(id,minuto,kcal)=>({id,minuto,kcal,nome:id});
+ test('A: primeiro acesso, referência completa, barra e orientação',()=>{const m=run(base());eq(m.reference,1550);eq(m.end,1440);ok(!doc.getElementById('help').hidden);ok(!doc.getElementById('bar').hidden);ok(doc.querySelector('.planline').getAttribute('points').endsWith('624,41.76470588235293') || doc.querySelector('.planline').getAttribute('points').split(' ').at(-1).startsWith('624,'));});
+ test('B: consumo único termina às 08:10',()=>{const d=base();d.consumos=[event('agua',490,40)];const m=run(d);eq(m.real[0].acumulado,40);eq(m.real.at(-1).minuto,490);ok(!doc.querySelector('.real').getAttribute('points').split(' ').at(-1).startsWith('624,'));ok(doc.querySelector('.planline').getAttribute('points').split(' ').at(-1).startsWith('624,'));});
+ test('C: acumulados e barra compartilham o total',()=>{const d=base();d.consumos=[event('agua',490,40),event('sanduiche',536,391.7),event('muffin',543,112.5)];const m=run(d);eq(m.real[1].acumulado,431.7);eq(m.total,544.2);eq(m.real[2].acumulado,544.2);ok(doc.getElementById('summary').textContent.includes('544,2'));ok(doc.getElementById('balance').textContent.includes('32%'));});
+ test('D: excesso permanece visível e eixo acomoda',()=>{const d=base();d.consumos=[event('dia',800,1900)];const m=run(d);eq(m.max,1900);eq(doc.getElementById('fill').style.width,'100%');ok(doc.getElementById('balance').textContent.includes('200 kcal'));ok(parseFloat(doc.getElementById('bar').getAttribute('aria-valuetext'))>100);});
+ test('E: inserção fora de ordem e eventos simultâneos',()=>{const d=base();d.consumos=[event('tarde',1000,200),event('almoço',780,400),event('bebida',780,50)];const m=run(d);eq(m.real.length,2);eq(m.real[0].acumulado,450);eq(m.real[1].acumulado,650);});
+ test('F: correção e exclusão recalculam',()=>{const d=base();d.consumos=[event('a',480,100),event('b',720,200)];run(d);d.consumos=[event('a',480,50)];const m=run(d);eq(m.total,50);eq(m.real.at(-1).acumulado,50);ok(doc.getElementById('summary').textContent.includes('50'));});
+ test('G: caminhos sem regressão ou overshoot',()=>{const d=base();d.consumos=[event('a',480,1),event('b',481,1500),event('c',482,0.1)];run(d);for(const el of doc.querySelectorAll('.real,.planline')){const pts=el.getAttribute('points').trim().split(/\s+/).map(s=>s.split(',').map(Number));for(let i=1;i<pts.length;i++){ok(pts[i][0]>=pts[i-1][0]);ok(pts[i][1]<=pts[i-1][1]+1e-9);}}});
+ test('H: alternativas e condição sem dupla contagem',()=>{const d=base();d.plano=[{nome:'Lanche 1',inicio:900,fim:900,kcal:112,grupo:'lanche',aplicavel:true},{nome:'Lanche 2',inicio:900,fim:900,kcal:141,grupo:'lanche',aplicavel:false},{nome:'Jantar 1',inicio:1100,fim:1100,kcal:365,grupo:'jantar',aplicavel:false},{nome:'Jantar 2',inicio:1100,fim:1100,kcal:461,grupo:'jantar',aplicavel:true},{nome:'Treino',inicio:1000,fim:1000,kcal:80,condicional:true,aplicavel:false}];eq(run(d).reference,573);d.plano[2].aplicavel=true;let failed=false;try{run(d)}catch(e){failed=true}ok(failed,'alternativas em conflito devem falhar');});
+ test('I: estado reconhecido e ajuda posterior',()=>{const d=base();d.explicacaoVista=true;run(d);ok(doc.getElementById('help').hidden);doc.getElementById('help-button').click();ok(!doc.getElementById('help').hidden);});
+ test('Sem horário, energia pendente e histórico indisponível',()=>{const d=base();d.consumos=[event('sem horário',null,40)];d.incompleto=true;let m=run(d);eq(m.total,40);eq(m.real.length,0);ok(doc.getElementById('notes').textContent.includes('sem horário'));ok(doc.getElementById('balance').textContent.includes('não determinado'));d.historicoIndisponivel=true;run(d);ok(doc.getElementById('bar').hidden);});
+ test('IDs duplicados e valores desconhecidos são rejeitados',()=>{const d=base();d.consumos=[event('a',480,1),event('a',500,1)];let n=0;try{run(d)}catch(e){n++}d.consumos=[event('b',480,null)];try{run(d)}catch(e){n++}eq(n,2);});
+ const failures=output.filter(s=>s.startsWith('FAIL')).length;document.getElementById('result').textContent=output.join('\n')+`\n${failures} falha(s)`;document.body.dataset.status=failures?'fail':'pass';
+});
+</script></body></html>

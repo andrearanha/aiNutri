@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curva S de calorias | aiNutri</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; --bg:#f2f7f3; --panel:#fff; --ink:#19372d; --muted:#49665a; --grid:#b8c9bf; --real:#176b4b; --plan:#76529e; --track:#dce9df; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#14241e; --panel:#1d3028; --ink:#eff8f1; --muted:#c1d5c7; --grid:#597266; --real:#80d9ab; --plan:#d0aff3; --track:#456052; } }
+    * { box-sizing:border-box } body { margin:0; padding:12px; background:var(--bg); color:var(--ink); line-height:1.4 }
+    main { max-width:760px; margin:auto; padding:16px; background:var(--panel); border-radius:16px }
+    h1 { font-size:1.2rem; margin:0 0 8px } p { margin:8px 0 } .muted { color:var(--muted); font-size:.9rem }
+    .legend { display:flex; flex-wrap:wrap; gap:8px 20px; font-size:.88rem } .key { display:inline-block; width:24px; vertical-align:middle; border-top:3px solid var(--real) } .key.plan { border-top:3px dotted var(--plan) }
+    svg { display:block; width:100%; height:auto; overflow:visible } svg text { fill:var(--ink); font-size:18px } .grid { stroke:var(--grid); stroke-width:1 } .real { fill:none; stroke:var(--real); stroke-width:3; stroke-linejoin:round } .planline { fill:none; stroke:var(--plan); stroke-width:3; stroke-dasharray:2 6; stroke-linecap:round } .dot { fill:var(--real); stroke:var(--panel); stroke-width:2 }
+    .bar { height:12px; background:var(--track); border-radius:8px; overflow:hidden } .fill { height:100%; background:var(--muted); width:0 } .fill.good { background:#16814c } .fill.warn { background:#a86c00 } .fill.bad { background:#bc3737 }
+    .help { border:1px solid var(--grid); border-radius:10px; padding:10px; margin:10px 0 } button { font:inherit; cursor:pointer; color:var(--ink); background:var(--panel); border:1px solid var(--grid); border-radius:7px; padding:5px 10px } button:focus-visible { outline:3px solid var(--plan); outline-offset:2px }
+    details { margin-top:10px } summary { cursor:pointer } ul { padding-left:20px } li { margin:4px 0 } [hidden] { display:none !important }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Curva S de calorias</h1>
+  <button id="help-button" type="button" aria-expanded="false" aria-controls="help">Como ler?</button>
+  <section class="help" id="help" hidden><strong>Como ler sua Curva S</strong><p>A linha contínua mostra as calorias já consumidas. A pontilhada mostra a distribuição prevista até o fim do dia. Quanto mais inclinada, maior a quantidade prevista no período. A barra mostra o uso da meta diária.</p><button id="dismiss" type="button">Entendi</button><p class="muted" id="ack" hidden>Para lembrar sua escolha nas próximas conversas, envie “Entendi” no chat.</p></section>
+  <p id="date" class="muted"></p><div class="legend"><span><i class="key"></i> Consumo registrado</span><span><i class="key plan"></i> Referência planejada</span></div>
+  <svg id="chart" viewBox="0 0 640 275" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">Calorias acumuladas ao longo do dia</title><desc id="chart-description"></desc><g id="drawing"></g></svg>
+  <p id="summary"></p><div id="bar" class="bar" role="progressbar" aria-label="Progresso da meta calórica" aria-valuemin="0" aria-valuemax="100"><div id="fill" class="fill"></div></div><p id="balance" class="muted"></p><p id="notes" class="muted"></p>
+  <details><summary>Ver horários e valores</summary><ul id="events"></ul></details>
+</main>
+<!-- Substituir somente o conteúdo JSON; escapar < como \u003c. -->
+<script type="application/json" id="data">{"data":"","meta":null,"consumos":[],"plano":[],"referencia":"indisponivel","explicacaoVista":false}</script>
+<script id="model">
+/* Contrato e cálculos compartilhados por gráfico, barra e testes. */
+const CurvaS = (() => {
+  const valid = n => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  const minute = t => Number.isInteger(t) && t >= 0 && t <= 1440;
+  const sum = (a,b) => Math.round((a + b) * 1000000) / 1000000;
+  function calculate(d) {
+    if (!Array.isArray(d.consumos) || !Array.isArray(d.plano)) throw Error('Dados incompletos.');
+    const ids = new Set(); let total = 0, unplaced = 0;
+    const grouped = new Map();
+    for (const c of d.consumos) {
+      if (!c.id || ids.has(c.id)) throw Error('Consumo sem identidade única.');
+      ids.add(c.id);
+      if (!valid(c.kcal)) throw Error('Calorias do consumo indisponíveis ou inválidas.');
+      total = sum(total, c.kcal);
+      if (c.minuto == null) { unplaced = sum(unplaced, c.kcal); continue; }
+      if (!minute(c.minuto) || c.minuto === 1440) throw Error('Horário de consumo inválido.');
+      const g = grouped.get(c.minuto) || { minuto:c.minuto, kcal:0, itens:[] };
+      g.kcal = sum(g.kcal, c.kcal); g.itens.push(c); grouped.set(c.minuto, g);
+    }
+    let accumulated = 0;
+    const real = [...grouped.values()].sort((a,b) => a.minuto-b.minuto).map(g => ({...g, acumulado: accumulated = sum(accumulated,g.kcal)}));
+    const choices = new Set();
+    const plan = d.plano.filter(p => {
+      if ((p.grupo || p.condicional) && typeof p.aplicavel !== 'boolean') throw Error('Alternativa ou condição não resolvida.');
+      if (p.aplicavel === false) return false;
+      if (p.grupo) { if (choices.has(p.grupo)) throw Error('Alternativas simultâneas no mesmo grupo.'); choices.add(p.grupo); }
+      return true;
+    }).map(p => {
+      if (!valid(p.kcal) || !minute(p.inicio) || !minute(p.fim) || p.inicio > p.fim) throw Error('Alocação planejada inválida.');
+      return {...p};
+    }).sort((a,b) => a.inicio-b.inicio || a.fim-b.fim);
+    for (let i=1;i<plan.length;i++) if (plan[i].inicio < plan[i-1].fim) throw Error('Intervalos planejados sobrepostos.');
+    let reference = 0; for (const p of plan) { reference = sum(reference,p.kcal); p.acumulado = reference; }
+    const times = [...real.map(r=>r.minuto),...plan.map(p=>p.inicio)];
+    const start = Math.min(minute(d.inicio) && d.inicio < 1440 ? d.inicio : 360, ...times);
+    const end = Math.max(minute(d.fim) && d.fim > start ? d.fim : 1440, ...real.map(r=>r.minuto), ...plan.map(p=>p.fim));
+    const goal = valid(d.meta) && d.meta > 0 ? d.meta : null;
+    return {real, plan, total, unplaced, reference, start, end, goal, max:Math.max(1,total,reference,goal || 0)};
+  }
+  return {calculate};
+})();
+</script>
+<script id="view">
+(() => {
+ const $ = id => document.getElementById(id), ns='http://www.w3.org/2000/svg';
+ const fmt = n => new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(n);
+ const time = n => `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+ const svg = (tag,attrs,parent) => { const e=document.createElementNS(ns,tag); for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v); parent.appendChild(e); return e; };
+ const label = (parent,x,y,value,anchor='middle') => { const e=svg('text',{x,y,'text-anchor':anchor},parent); e.textContent=value; };
+ function render(d) {
+  const m=CurvaS.calculate(d), g=$('drawing'); g.replaceChildren(); $('events').replaceChildren();
+  const x=t=>62+(t-m.start)/(m.end-m.start)*562, y=v=>235-v/m.max*190;
+  for(let i=0;i<=4;i++){ const v=m.max*i/4, yy=y(v); svg('line',{x1:62,y1:yy,x2:624,y2:yy,class:'grid'},g); label(g,56,yy+5,fmt(v),'end'); }
+  for(let i=0;i<=4;i++){ const t=Math.round(m.start+(m.end-m.start)*i/4); label(g,x(t),255,time(t)); }
+  label(g,62,21,'kcal','start');
+  if(d.referencia !== 'indisponivel') {
+   let points=`${x(m.start)},${y(0)}`, prev=0;
+   for(const p of m.plan){ points+=` ${x(p.inicio)},${y(prev)} ${x(p.fim)},${y(p.acumulado)}`; prev=p.acumulado; }
+   points+=` ${x(m.end)},${y(prev)}`; svg('polyline',{points,class:'planline'},g);
+  }
+  if(m.real.length) {
+   let points=`${x(m.start)},${y(0)}`, prev=0;
+   for(const p of m.real){ points+=` ${x(p.minuto)},${y(prev)} ${x(p.minuto)},${y(p.acumulado)}`; prev=p.acumulado; }
+   svg('polyline',{points,class:'real'},g);
+   for(const [i,p] of m.real.entries()){ const dot=svg('circle',{cx:x(p.minuto),cy:y(p.acumulado),r:i===m.real.length-1?6:4,class:'dot'},g); const title=svg('title',{},dot); title.textContent=`${time(p.minuto)}: ${p.itens.map(c=>c.nome || 'Consumo').join(', ')}; +${fmt(p.kcal)} kcal; acumulado ${fmt(p.acumulado)} kcal`; }
+  }
+  const add = s => { const li=document.createElement('li'); li.textContent=s; $('events').appendChild(li); };
+  for(const p of m.real) add(`${time(p.minuto)}${p.itens.some(c=>c.estimado) ? ' (horário aproximado)' : ''}: ${p.itens.map(c=>c.nome || 'Consumo').join(', ')} — +${fmt(p.kcal)} kcal; acumulado ${fmt(p.acumulado)} kcal.`);
+  for(const p of m.plan) add(`${time(p.inicio)}${p.inicio!==p.fim?'–'+time(p.fim):''}${p.estimado?' (horário estimado)':''}: ${p.nome || 'Refeição planejada'} — ${fmt(p.kcal)} kcal; acumulado previsto ${fmt(p.acumulado)} kcal.`);
+  if(!m.real.length && !m.plan.length) add('Sem eventos com horário disponível.');
+  $('date').textContent=d.data ? `Dia ${d.data}` : 'Dia não informado';
+  const provisional=d.incompleto || d.historicoIndisponivel ? 'Subtotal conhecido: ' : 'Consumo: ';
+  $('summary').textContent=provisional+fmt(m.total)+' kcal'+(m.goal ? ` / ${fmt(m.goal)} kcal` : '');
+  $('bar').hidden=!m.goal || !!d.historicoIndisponivel; $('balance').textContent='';
+  if(m.goal && !d.historicoIndisponivel) {
+   const percent=m.total/m.goal*100; $('fill').style.width=Math.min(100,percent)+'%';
+   $('fill').className='fill '+({Bom:'good','Ótimo':'good',Alerta:'warn',Ruim:'bad',BOFETADA:'bad'}[d.conceito] || '');
+   $('bar').setAttribute('aria-valuenow',Math.min(100,percent)); $('bar').setAttribute('aria-valuetext',`${fmt(percent)}% da meta`);
+   const difference=Math.round(Math.abs(m.goal-m.total)*1000000)/1000000;
+   $('balance').textContent=`${fmt(Math.round(percent*10)/10)}% da meta`+(d.incompleto ? ' — saldo não determinado.' : m.total<=m.goal ? ` — Restam ${fmt(difference)} kcal.` : ` — Excedente de ${fmt(difference)} kcal.`);
+  }
+  let notes=[]; if(d.referencia==='indisponivel') notes.push('Distribuição do plano indisponível.'); if(d.referencia==='provisoria') notes.push('Referência provisória estimada; não é prescrição.');
+  if(m.unplaced) notes.push(`${fmt(m.unplaced)} kcal sem horário: incluídas no total, mas não posicionadas na linha.`);
+  if(d.incompleto) notes.push('Há consumo ou calorias pendentes; o total é provisório.'); if(d.historicoIndisponivel) notes.push('Histórico diário não conferido.');
+  if(d.margemFlexivel != null && validMargin(d.margemFlexivel)) notes.push(`Margem flexível configurada: ${fmt(d.margemFlexivel)} kcal.`);
+  if(d.observacao) notes.push(d.observacao); $('notes').textContent=notes.join(' ');
+  $('chart-description').textContent=`${m.real.length ? 'Último ponto com horário: '+time(m.real.at(-1).minuto)+', '+fmt(m.real.at(-1).acumulado)+' kcal.' : 'Nenhum consumo com horário.'} ${d.referencia==='indisponivel'?'Referência indisponível.':'Referência exibida até '+time(m.end)+', '+fmt(m.reference)+' kcal.'} ${notes.join(' ')}`;
+  $('help').hidden=!!d.explicacaoVista; $('help-button').setAttribute('aria-expanded',String(!$('help').hidden));
+  return m;
+ }
+ function validMargin(n){return typeof n==='number' && Number.isFinite(n) && n>=0}
+ $('help-button').addEventListener('click',()=>{ $('help').hidden=!$('help').hidden; $('help-button').setAttribute('aria-expanded',String(!$('help').hidden)); });
+ $('dismiss').addEventListener('click',()=>{ $('help').hidden=true; $('help-button').setAttribute('aria-expanded','false'); $('ack').hidden=false; $('notes').textContent += ' Para lembrar sua escolha nas próximas conversas, envie “Entendi” no chat.'; });
+ try { render(JSON.parse($('data').textContent)); } catch(e) { $('summary').textContent='Não foi possível apresentar o gráfico: '+e.message; $('bar').hidden=true; }
+ window.aiNutriCurvaS={render};
+})();
+</script>
+</body>
+</html>
