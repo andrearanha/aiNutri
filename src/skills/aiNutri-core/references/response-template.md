@@ -23,8 +23,11 @@ Isso não dispensa a análise interna necessária à avaliação e ao registro.
 3. **Nota da refeição**, com farol, conceito e justificativa breve fornecidos
    pela avaliação. Identifique o escopo e não invente nota quando faltar base.
 4. **Parcial do dia** ou, somente quando pedido ou confirmado, **fechamento**:
-   [Curva S](curva-s.md), total conhecido de energia, meta aplicável, barra de progresso, saldo ou
-   excesso e, quando necessário para uma decisão, nutriente prioritário e sua situação.
+   apresente um [painel único de progresso](curva-s.md). Abra com ingestão,
+   nutriente prioritário quando pertinente, barra, meta e saldo ou excesso.
+   Após uma divisória, mostre a Curva S. Após outra, reúna os exercícios
+   realizados e seu gasto quando informados. Mantenha a ordem e os separadores
+   também no chat sem HTML. Aplique somente os ajustes orientados pelo plano.
    Identifique dados incompletos e estimativas relevantes. Se a parcial também
    tiver nota, identifique-a separadamente da nota da refeição.
 5. Ressalva relevante, confirmação real do registro ou informação sobre falha
@@ -34,7 +37,7 @@ Isso não dispensa a análise interna necessária à avaliação e ao registro.
 
 Em cada resposta de registro ou avaliação de refeição, apresente a parcial do
 dia, inclusive quando a gravação estiver pendente ou falhar, identificando a
-situação. Inclua a Curva S e sua alternativa textual conforme [suas regras](curva-s.md).
+situação. Use o cartão ou sua alternativa textual conforme [suas regras](curva-s.md).
 Na parcial e no fechamento, inclua sempre uma barra quando houver total
 calórico diário conhecido e meta energética diária pontual, positiva e
 aplicável no plano disponível. O preenchimento representa consumo ÷ meta,
@@ -83,11 +86,25 @@ avaliação **da parcial** 🟢 Bom e gravação confirmada.
 >
 > 🟢 **Bom — refeição:** combina proteína do frango e fibras do feijão.
 >
-> **Parcial de 14/09:** ~1.000 kcal · Meta: 2.000 kcal
+> **Parcial do dia · 14/09**
+>
+> **~1.000 kcal ingeridas** · Meta alimentar de 2.000 kcal
 >
 > 🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜
 >
-> 🟢 **Bom — parcial do dia** · Restam ~1.000 kcal.
+> 50% da meta · Restam ~1.000 kcal · 🟢 Bom na parcial
+>
+> ---
+>
+> **Curva S** · Ingerido até 08h: ~600 kcal → até 12h: ~1.000 kcal.
+>
+> Previsto até 12h: 1.050 kcal → até 20h: 2.000 kcal.
+>
+> ---
+>
+> **Exercício** · Caminhada de 30 min · **~120 kcal ativas**
+>
+> Gasto apresentado à parte da ingestão.
 >
 > ❗ **Atenção:** as porções foram estimadas pela foto.
 >

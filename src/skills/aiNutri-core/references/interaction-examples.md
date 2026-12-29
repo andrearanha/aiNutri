@@ -18,11 +18,17 @@ Consulte os casos pertinentes ao tipo de interação. Estes exemplos usam dados 
 >
 > 🟢 **Bom — refeição:** combina proteína do frango e fibras do feijão.
 >
-> **Parcial do dia:** ~1.000 kcal · Meta: 2.000 kcal · Saldo: ~1.000 kcal.
+> **Parcial do dia · 14/09**
+>
+> **~1.000 kcal ingeridas** · Proteínas ~70 g de um mínimo diário de 100 g
 >
 > 🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜
 >
-> 🟢 **Bom — parcial do dia**.
+> 50% da meta de 2.000 kcal · Restam ~1.000 kcal · 🟢 Bom na parcial
+>
+> ---
+>
+> **Curva S** · Almoço às 12h, ~400 kcal. As outras 600 kcal estão sem horário. A distribuição horária da meta não está disponível.
 >
 > Salvo no seu Drive.
 
@@ -64,7 +70,11 @@ Essa orientação depende do plano disponível; não estabelecer uma porção pr
 > 🟢 **Bom — jantar:** composição favorável ao plano.
 > **Parcial do dia:** ~1.600 kcal · Meta: 2.000 kcal · Saldo: ~400 kcal.
 >
-> ◼◼◼◼◼◼◼◼◻◻
+> ◼◼◼◼◼◼◼◼◻◻ · 80% da meta
+>
+> ---
+>
+> **Curva S** · Último acréscimo às 20h. Sem distribuição horária do plano disponível.
 >
 > As porções continuam estimadas. O jantar segue em andamento.
 

@@ -1,4 +1,4 @@
-# Curva S e barra diária
+# Painel diário de progresso
 
 Use esta referência em acompanhamentos energéticos parciais ou completos, inclusive
 consultas a datas anteriores. O [componente HTML](curva-s.html) é um modelo
@@ -6,9 +6,33 @@ autocontido, sem dependências externas; suas funções calculam gráfico e barr
 partir do mesmo conjunto de dados. Não é um serviço conectado ao Drive: o Core
 precisa ler os dados e gerar uma nova visualização em cada atualização. A interface
 da plataforma pode não executar HTML/JavaScript interativo dentro da conversa;
-nesse caso entregue o HTML pelos recursos disponíveis e apresente no chat a barra,
-os totais e um resumo textual cronológico da referência e dos consumos. Não
-alegue que o gráfico interativo foi exibido se não puder confirmá-lo.
+nesse caso apresente no chat um único bloco com a mesma ordem e divisórias.
+Use a barra de segmentos do modelo de resposta e, na seção Curva S, resuma a
+evolução cronológica com horários e kcal acumuladas, incluindo o previsto quando
+disponível. Entregue também o HTML pelos recursos disponíveis. Não alegue que
+o gráfico interativo foi exibido se não puder confirmá-lo.
+
+## Composição do cartão
+
+Use um cartão por data sempre que comunicar o progresso diário, inclusive ao
+atualizar um treino ou corrigir um registro. No topo, mostre a data, as kcal
+ingeridas em destaque e, ao lado, um nutriente prioritário quando pertinente.
+Logo abaixo, coloque a barra da meta alimentar, percentual real, saldo ou excesso.
+Uma divisória introduz a Curva S. Outra introduz o exercício, com uma linha por
+atividade realizada, sua duração ou distância se informada e o gasto à direita.
+Sem treino informado, omita a seção inteira, sem inferir sedentarismo. Com treino
+e sem gasto conhecido, preserve a atividade e indique “Gasto não informado”.
+
+Use o gasto da data e identifique estimativas com “~”. Preserve a distinção
+entre kcal ativas e totais da fonte. Não some a leitura do relógio e a do app
+quando descrevem o mesmo treino. Mantenha ingestão e curva real sempre brutas.
+Somente aplique uma operação se o plano vigente prescrever a regra e seus dados
+estiverem disponíveis. Se ele alterar a meta alimentar, use essa meta na barra
+e explique no rodapé a passagem da meta base à aplicável. Se ele definir saldo
+líquido ou outra medida, identifique-a separadamente no rodapé, com a conta e
+a unidade. Nunca aplique o mesmo ajuste na meta e no saldo. Se faltarem dados
+para um ajuste prescrito, indique a pendência; se a própria meta depender dele,
+omita a meta pontual e a barra até ser possível determiná-la.
 
 ## Preparação dos dados
 
@@ -49,7 +73,7 @@ Copie o HTML e substitua o conteúdo de `script#data` por JSON válido. Nunca
 insira dados pessoais no repositório ou no modelo distribuído. Escape `<` em
 strings como `\u003c`, para impedir que dados encerrem o elemento script. O
 renderizador usa texto literal para nomes e observações. `data` é a data local;
-minutos são inteiros desde 00:00 (24:00 = 1440). Números são kcal, não strings.
+minutos são inteiros desde 00:00 (24:00 = 1440). Envie quantidades como números.
 Valores ausentes são `null` ou omitidos, nunca zero inventado.
 
 ```json
@@ -60,9 +84,21 @@ Valores ausentes são `null` ou omitidos, nunca zero inventado.
   "referencia": "plano", "margemFlexivel": 150,
   "consumos": [{"id":"c1", "nome":"Água de coco", "minuto":490, "kcal":40, "estimado":false}],
   "plano": [{"nome":"Café da manhã", "inicio":480, "fim":510, "kcal":432, "estimado":true}],
+  "nutriente": {"nome":"Proteínas", "valor":12, "unidade":"g", "estimado":true},
+  "exercicios": [{"nome":"Caminhada · 30 min", "kcal":120, "tipoGasto":"ativo", "estimado":true}],
   "observacao": "Exemplo fictício; refeições posteriores omitidas."
 }
 ```
+
+Os campos de apresentação são opcionais. Use `fechamento:true` somente em
+fechamento pedido ou confirmado e `ingestaoEstimada:true` quando o total for
+aproximado. Em `nutriente.situacao`, descreva a relação com a meta se pertinente.
+Em `exercicios`, use `tipoGasto` igual a `ativo` ou `total` somente se a fonte o
+especificar. Use `kcal:null` para gasto desconhecido. Em `ajustePlano`, escreva
+o efeito da regra prescrita, a conta e o resultado ou a pendência. Exemplo
+fictício: “Meta de treino pelo plano: 1.700 + 100 = 1.800 kcal.” Nesse caso,
+envie 1800 em `meta`. Para um indicador líquido, mantenha em `meta` a meta
+alimentar bruta, se definida. Sem regra de ajuste, omita `ajustePlano`.
 
 O exemplo acima demonstra o contrato, não um plano completo. Na utilização real,
 inclua todas as alocações disponíveis no dia. `referencia` é `plano`,
@@ -90,7 +126,7 @@ estende ao fim do horizonte. O eixo Y começa em zero. A lista acessível traz
 horários, nomes e valores, inclusive em dispositivos sem tooltip. Eventos com
 horário desconhecido aparecem no total, mas não na linha; essa diferença é
 explicitada. A barra visual limita-se a 100%, mantendo percentual e excedente
-em texto. Exercício não é subtraído. Não ofereça distribuição futura como
+em texto. Não ofereça distribuição futura como
 obrigação nem replaneje o plano pelo consumo observado.
 
 ## Explicação inicial
