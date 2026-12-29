@@ -1,16 +1,16 @@
 # Painel diário de progresso
 
-Use esta referência em acompanhamentos energéticos parciais ou completos, inclusive
-consultas a datas anteriores. O [componente HTML](curva-s.html) é um modelo
-autocontido, sem dependências externas; suas funções calculam gráfico e barra a
-partir do mesmo conjunto de dados. Não é um serviço conectado ao Drive: o Core
-precisa ler os dados e gerar uma nova visualização em cada atualização. A interface
-da plataforma pode não executar HTML/JavaScript interativo dentro da conversa;
-nesse caso apresente no chat um único bloco com a mesma ordem e divisórias.
-Use a barra de segmentos do modelo de resposta e, na seção Curva S, resuma a
-evolução cronológica com horários e kcal acumuladas, incluindo o previsto quando
-disponível. Entregue também o HTML pelos recursos disponíveis. Não alegue que
-o gráfico interativo foi exibido se não puder confirmá-lo.
+O [template HTML](curva-s.html) define o visual padrão de toda parcial,
+fechamento ou consulta de progresso diário. A cada atualização, abra o template,
+preencha o JSON com os dados do dia e apresente o cartão renderizado quando
+a conversa oferecer esse recurso. Se não houver HTML interativo no chat, mas
+for possível renderizar o template como imagem, exiba a prévia na resposta.
+Se houver apenas geração de arquivos, entregue o cartão HTML preenchido para
+abrir e apresente a versão compacta no chat.
+Em uma interface somente de texto, mantenha um bloco por dia, com ingestão,
+divisória, Curva S e divisória antes de exercício informado. A falta de dados
+afeta apenas os indicadores correspondentes. Nunca substitua o cartão inteiro
+por uma barra isolada nem peça dados só para habilitar o visual.
 
 ## Composição do cartão
 
@@ -44,28 +44,41 @@ omita a meta pontual e a barra até ser possível determiná-la.
    confirmada, identificando a pendência; exclua intenções e simulações. Itens com
    calorias desconhecidas ficam fora do total conhecido e tornam-no provisório.
 2. Ordene pela data e hora do consumo, não da mensagem. Mantenha a precisão e a
-   origem temporal. Sem hora confiável, inclua as kcal no total e informe que
-   não foram posicionadas no gráfico. Não distribua o valor ao acaso. Em novas
+   origem temporal. Sem hora confiável, inclua as kcal no total. No eixo de
+   horas, deixe esse consumo fora da linha; no eixo por refeição, use a refeição
+   identificada. Não distribua o valor ao acaso. Em novas
    versões, reconstrua os eventos atuais, sem repetir IDs ou usar totais antigos.
-3. Extraia a meta pontual e as alocações do plano aplicável. Selecione apenas
-   alternativas identificadas como aplicáveis e condições comprovadas; se a
-   escolha ou condição estiver pendente, não some opções nem adivinhe. Indique
-   a lacuna. Leia também configurações individuais já existentes de rotina,
-   intervalos e margem. Não atribua à diferença entre meta e soma o nome de
-   margem flexível sem configuração explícita. Se houver margem configurada,
-   mostre-a e explique qualquer diferença adicional não resolvida.
-4. Use os horários e intervalos previstos; na ausência, use somente perfil
-   horário padrão configurado ou inferência suficientemente fundamentada,
-   identificada como estimativa. Sem duração disponível, represente a alocação
-   no horário conhecido como salto, sem inventar duração. Não atribua horário
-   exato a uma faixa sem informá-la. Se não houver distribuição suficiente,
-   mostre apenas os dados sustentados e informe a limitação. Um modelo provisório
-   só pode ser usado se configurado com dados e horários explícitos; identifique-o
-   como estimativa, nunca prescrição. Não invente meta para construir modelo.
-5. Use 06:00–24:00 por padrão; amplie o início ou fim se necessário para conter
-   eventos. Uma rotina configurada pode definir outro horizonte, que deve cobrir
-   todos os eventos disponíveis. Consumo fora do horário exige ampliação, não corte.
-   Eventos sem hora não criam pontos. O eixo vertical acomoda consumo e plano.
+3. Monte o **planejado** com as refeições previstas para o dia inteiro. Respeite
+   as kcal ou os percentuais que o plano já atribui a cada refeição. Com meta
+   diária pontual, prefira estimar a participação das demais refeições pelo porte
+   relativo descrito na dieta. Converta cada participação em kcal para o template
+   (`meta × percentual / 100`) e marque `kcalEstimada:true` quando a fração for
+   estimada. Isso dispensa calcular cada alimento e permite estimar a refeição
+   mesmo quando ela oferece várias opções de composição semelhante.
+   Ao distribuir a meta inteira, confira se as parcelas somam 100%. Havendo
+   valores prescritos ou margem flexível explícita, reserve-os antes de estimar
+   as demais parcelas. Se parte do plano estiver indisponível, identifique a
+   cobertura parcial e preserve a lacuna. Sem meta pontual, ou quando as porções
+   derem uma referência melhor, estime pelas porções disponíveis conforme a
+   [meal-analyzer](../../meal-analyzer/SKILL.md). Conte cada refeição uma vez,
+   respeite as condições do plano e mantenha o previsto independente do consumo.
+4. Com horários ou janelas do plano, desenhe o previsto acumulado no eixo de
+   horas. Use também a rotina habitual documentada, identificando o horário como
+   estimado. Quando ao menos uma refeição estimável ficar sem horário, envie
+   todas em ordem de refeição e deixe os horários desconhecidos ausentes. O
+   template passa a usar esse eixo para o previsto. Associe consumos às refeições
+   identificadas no diário para comparar os acumulados no mesmo eixo. No chat
+   textual, mostre o percurso da mesma forma, por exemplo “Café ~350 → almoço
+   ~900 → jantar ~1.400 kcal acumuladas”. Os horários reais conhecidos continuam
+   disponíveis no detalhamento. Dispense perguntas sobre o relógio para isso.
+5. A meta diária pontual, quando prescrita, alimenta a barra. A soma das refeições
+   estimadas define o último ponto do previsto e pode diferir da meta. Não a
+   transforme em meta. Escolha as frações pelas refeições daquele plano, sem tabela
+   fixa de percentuais.
+   Identifique eventual margem flexível somente se configurada. Com apenas a meta
+   ou sem base para estimar nenhuma refeição, preserve o cartão e os dados reais.
+   No eixo de horas use o horizonte diário configurado ou 06h–24h por padrão,
+   ampliando-o para incluir os eventos conhecidos.
 
 ## Dados do componente
 
@@ -82,8 +95,8 @@ Valores ausentes são `null` ou omitidos, nunca zero inventado.
   "meta": 1700, "conceito": "Bom", "incompleto": false,
   "historicoIndisponivel": false, "explicacaoVista": false,
   "referencia": "plano", "margemFlexivel": 150,
-  "consumos": [{"id":"c1", "nome":"Água de coco", "minuto":490, "kcal":40, "estimado":false}],
-  "plano": [{"nome":"Café da manhã", "inicio":480, "fim":510, "kcal":432, "estimado":true}],
+  "consumos": [{"id":"c1", "nome":"Água de coco", "refeicao":"Café da manhã", "minuto":490, "kcal":40}],
+  "plano": [{"nome":"Café da manhã", "kcal":350, "kcalEstimada":true}, {"nome":"Almoço", "kcal":550, "kcalEstimada":true}],
   "nutriente": {"nome":"Proteínas", "valor":12, "unidade":"g", "estimado":true},
   "exercicios": [{"nome":"Caminhada · 30 min", "kcal":120, "tipoGasto":"ativo", "estimado":true}],
   "observacao": "Exemplo fictício; refeições posteriores omitidas."
@@ -104,12 +117,15 @@ O exemplo acima demonstra o contrato, não um plano completo. Na utilização re
 inclua todas as alocações disponíveis no dia. `referencia` é `plano`,
 `provisoria` ou `indisponivel`; esta última não desenha linha. Pode existir
 referência incompleta: informe isso em `observacao`, sem chamá-la completa ou
-inferir eventos. `inicio` e `fim` de uma alocação delimitam o intervalo efetivo
-de ingestão planejada; use valores iguais para um instante. Agrupe intervalos
-simultâneos ou sobrepostos que sejam comprovadamente aplicáveis, preservando
-seus nomes e calorias; o componente rejeita intervalos sobrepostos para não
-inventar sua distribuição. `estimado` identifica horário aproximado; o nome ou
-observação deve preservar incerteza de energia e origem quando relevante. Se
+inferir eventos. Para uma dieta vigente, use `plano` mesmo se as kcal das
+refeições foram estimadas. Use `kcalEstimada:true` para a energia aproximada
+e `estimado:true` para o horário aproximado. `inicio` e `fim` são opcionais:
+informe ambos para uma janela, use valores iguais para um instante e omita
+ambos se desconhecidos. Envie `plano` na sequência alimentar. Use nomes
+distintos para refeições diferentes (por exemplo, “Lanche da manhã” e
+“Lanche da tarde”). Em `consumos[].refeicao`, use o nome correspondente
+somente se a associação for conhecida. No eixo temporal, agrupe intervalos
+sobrepostos comprovadamente aplicáveis e preserve nomes e calorias. Se
 forem fornecidas opções individuais, `grupo` identifica alternativas exclusivas;
 `condicional:true` identifica um evento condicional e `aplicavel` deve ser um
 booleano conhecido. O componente descarta `false` e rejeita condição não
@@ -120,14 +136,13 @@ JSON e informe a lacuna em `observacao`.
 e `historicoIndisponivel:true` impede barra diária não conferida. A nota da
 parcial/dia, quando válida, fornece `conceito`; sem nota use barra neutra.
 
-O gráfico real usa degraus e termina no último horário conhecido; a referência
-usa segmentos lineares nos intervalos planejados, horizontais fora deles e se
-estende ao fim do horizonte. O eixo Y começa em zero. A lista acessível traz
-horários, nomes e valores, inclusive em dispositivos sem tooltip. Eventos com
-horário desconhecido aparecem no total, mas não na linha; essa diferença é
-explicitada. A barra visual limita-se a 100%, mantendo percentual e excedente
-em texto. Não ofereça distribuição futura como
-obrigação nem replaneje o plano pelo consumo observado.
+No eixo horário, a curva real termina no último consumo com hora conhecida.
+A referência usa os intervalos das refeições e se estende até o fim do dia.
+No eixo por refeição, cada ponto representa o acumulado até aquela refeição.
+A curva real nesse eixo exige associação inequívoca dos consumos às refeições.
+Caso contrário, preserve o total ingerido e o detalhamento dos registros.
+Mostre as energias aproximadas e seus acumulados com “~”. A barra visual
+limita-se a 100%, mantendo o percentual real e o excedente em texto.
 
 ## Explicação inicial
 

@@ -4,13 +4,13 @@ Consulte os casos pertinentes ao tipo de interação. Estes exemplos usam dados 
 
 ## 1. Registrar e reunir os resultados
 
-**Contexto:** nova conversa, pasta configurada e registro autorizado. O perfil informa preferência por respostas curtas. A leitura de `meal-log.gsheet` confirma 600 kcal e 30 g de proteínas já registrados em 14/09; o plano vigente em `clinical/` informa meta diária de 2.000 kcal, mínimo diário de 100 g de proteínas e prevê uma fonte proteica no lanche da tarde, próxima refeição no momento da resposta. A análise da refeição retorna 400 kcal e 40 g de proteínas estimadas, e as avaliações da refeição e da parcial retornam separadamente 🟢 Bom. A ferramenta confirma a gravação.
+**Contexto:** nova conversa, pasta configurada e registro autorizado. O perfil informa preferência por respostas curtas. A leitura de `meal-log.gsheet` confirma 600 kcal e 30 g de proteínas já registrados em 14/09; o plano vigente em `clinical/` informa meta diária de 2.000 kcal, mínimo diário de 100 g de proteínas e prevê uma fonte proteica no lanche da tarde, próxima refeição no momento da resposta. A análise da refeição retorna 400 kcal e 40 g de proteínas estimadas, e as avaliações da refeição e da parcial retornam separadamente 🟢 Bom. A ferramenta confirma a gravação. A dieta descreve alimentos e porções nas quatro refeições, sem informar kcal ou horários por refeição. Pelo porte das refeições descritas, a distribuição estimada da meta é de 20% para o café, 35% para o almoço, 15% para o lanche e 30% para o jantar. Esses percentuais valem apenas para este exemplo.
 
 **Usuário:** “Almocei arroz, feijão e frango hoje às 12h. Segue a foto.”
 
 **Condução:** ao invocar o plugin, recuperar os registros do dia e o plano no Drive, analisar a foto e buscar referências conforme a ordem da meal-analyzer antes de estimar calorias e nutrientes, avaliar a refeição e, por fim, salvar e conferir a operação. Não repetir o onboarding nem exigir um pedido separado de avaliação. Os valores abaixo vêm dessa análise fictícia.
 
-**Resposta possível:**
+**Versão compacta para uma conversa sem renderização do cartão:**
 
 > 🍽️ **Almoço — 14/09**
 >
@@ -28,7 +28,7 @@ Consulte os casos pertinentes ao tipo de interação. Estes exemplos usam dados 
 >
 > ---
 >
-> **Curva S** · Almoço às 12h, ~400 kcal. As outras 600 kcal estão sem horário. A distribuição horária da meta não está disponível.
+> **Curva S** · Previsto acumulado pela distribuição estimada da meta: café ~400 → almoço ~1.100 → lanche ~1.400 → jantar ~2.000 kcal. Almoço registrado às 12h, ~400 kcal.
 >
 > Salvo no seu Drive.
 
@@ -74,7 +74,7 @@ Essa orientação depende do plano disponível; não estabelecer uma porção pr
 >
 > ---
 >
-> **Curva S** · Último acréscimo às 20h. Sem distribuição horária do plano disponível.
+> **Curva S** · Último acréscimo às 20h. Só há meta diária disponível para comparação.
 >
 > As porções continuam estimadas. O jantar segue em andamento.
 
