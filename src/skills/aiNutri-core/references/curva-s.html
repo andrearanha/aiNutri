@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Progresso do dia | aiNutri</title>
+  <style>
+    :root {
+      color-scheme:light dark; font-family:system-ui,sans-serif;
+      --bg:#f6f7f5; --panel:#fff; --ink:#1d2823; --muted:#55655c; --line:#d9e1db;
+      --real:#146349; --plan:#727c92; --track:#e8eeea; --good:#16814c; --warn:#a86c00; --bad:#bc3737;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root { --bg:#121916; --panel:#1c2621; --ink:#eff6f0; --muted:#b7c7bd; --line:#45574b; --real:#80d9ab; --plan:#b8c3da; --track:#39483f; --good:#69ca91; --warn:#efb84f; --bad:#ff8383 }
+    }
+    * { box-sizing:border-box }
+    body { margin:0; padding:clamp(8px,3vw,24px); background:var(--bg); color:var(--ink); line-height:1.45 }
+    main { max-width:680px; margin:auto; padding:clamp(16px,4vw,32px); background:var(--panel); border:1px solid var(--line); border-radius:22px }
+    h1,h2,p,ul { margin:0 } h1 { font-size:clamp(1.35rem,4vw,1.65rem); letter-spacing:-.035em } h2 { font-size:1.05rem }
+    header,.row,.metrics { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 16px }
+    header,.row { justify-content:space-between }
+    .metrics { margin:18px 0 14px; gap:12px 32px }
+    .metric { flex:1 1 auto; min-width:0 } .value { font-size:clamp(1.55rem,5vw,2.25rem); letter-spacing:-.045em; font-variant-numeric:tabular-nums }
+    small { font-size:.55em; letter-spacing:0 } .muted,.legend,summary,button { color:var(--muted); font-size:.88rem }
+    .divider { border-top:1px solid var(--line); padding-top:16px; margin-top:16px }
+    .bar { height:10px; background:var(--track); border-radius:20px; overflow:hidden; margin:8px 0 }
+    .fill { height:100%; background:var(--muted); width:0 } .fill.good { background:var(--good) } .fill.warn { background:var(--warn) } .fill.bad { background:var(--bad) }
+    #balance strong,.activity strong { color:var(--ink) } #notes:not(:empty),#concept:not(:empty),#adjustment:not(:empty) { margin-top:8px }
+    .legend { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:10px }
+    .key { display:inline-block; width:20px; vertical-align:middle; border-top:3px solid var(--real) } .key.plan { border-top:3px dotted var(--plan) }
+    svg { display:block; width:100%; height:auto } svg text { fill:var(--muted); font-size:18px } .grid { stroke:var(--line); stroke-width:1 }
+    .real,.planline { fill:none; stroke-width:3; stroke-linejoin:round } .real { stroke:var(--real) } .planline { stroke:var(--plan); stroke-dasharray:2 6; stroke-linecap:round } .dot { fill:var(--real); stroke:var(--panel); stroke-width:2 }
+    .help { background:var(--bg); padding:12px; margin:10px 0; border-radius:10px } .help button { margin-top:6px }
+    button { font-family:inherit; cursor:pointer; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px 10px }
+    :focus-visible { outline:2px solid var(--real); outline-offset:2px } summary { cursor:pointer } ul { padding-left:20px } li { margin:4px 0 }
+    #activities { list-style:none; padding:0 } .activity { gap:4px 12px; padding-top:4px; overflow-wrap:anywhere }
+    [hidden] { display:none !important }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1 id="heading">Parcial do dia</h1><time id="date" class="muted"></time></header>
+  <section aria-label="Ingestão alimentar">
+    <div class="metrics">
+      <div class="metric"><p class="muted" id="intake-label">Calorias ingeridas</p><strong class="value" id="summary"></strong></div>
+      <div class="metric" id="nutrient" hidden><p class="muted" id="nutrient-label"></p><strong class="value" id="nutrient-value"></strong><p class="muted" id="nutrient-note"></p></div>
+    </div>
+    <div id="bar" class="bar" role="progressbar" aria-label="Progresso da meta alimentar" aria-valuemin="0" aria-valuemax="100"><div id="fill" class="fill"></div></div>
+    <p id="balance" class="row muted"><span id="progress"></span><strong id="difference"></strong></p>
+    <p id="concept" class="muted"></p>
+  </section>
+  <section class="divider" aria-labelledby="curve-heading">
+    <div class="row"><h2 id="curve-heading">Curva S</h2><button id="help-button" type="button" aria-expanded="false" aria-controls="help">Como ler?</button></div>
+    <div class="help" id="help" hidden><p>A linha contínua sobe a cada consumo com horário conhecido. A pontilhada acompanha a distribuição prevista no plano. A barra acima compara as calorias ingeridas com a meta alimentar.</p><button id="dismiss" type="button">Entendi</button></div>
+    <p class="muted" id="ack" hidden>Para lembrar sua escolha nas próximas conversas, envie “Entendi” no chat.</p>
+    <div class="legend"><span id="real-key"><i class="key"></i> Ingerido</span><span id="plan-key"><i class="key plan"></i> Previsto</span></div>
+    <svg id="chart" viewBox="0 0 650 270" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">Calorias acumuladas ao longo do dia</title><desc id="chart-description"></desc><g id="drawing"></g></svg>
+    <p class="muted" id="notes"></p>
+    <details><summary>Ver horários e valores</summary><ul id="events"></ul></details>
+  </section>
+  <section class="divider" id="exercise" aria-labelledby="exercise-heading" hidden>
+    <h2 id="exercise-heading">Exercício</h2><ul id="activities"></ul><p id="adjustment" class="muted"></p>
+  </section>
+</main>
+<!-- Substituir somente o conteúdo JSON; escapar < como \u003c. -->
+<script type="application/json" id="data">{"data":"","meta":null,"consumos":[],"plano":[],"referencia":"indisponivel","explicacaoVista":false}</script>
+<script id="model">
+/* Contrato e cálculos compartilhados por gráfico, barra e testes. */
+const CurvaS = (() => {
+  const valid = n => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  const minute = t => Number.isInteger(t) && t >= 0 && t <= 1440;
+  const sum = (a,b) => Math.round((a + b) * 1000000) / 1000000;
+  function calculate(d) {
+    if (!Array.isArray(d.consumos) || !Array.isArray(d.plano)) throw Error('Dados incompletos.');
+    const ids = new Set(); let total = 0, unplaced = 0;
+    const grouped = new Map();
+    for (const c of d.consumos) {
+      if (!c.id || ids.has(c.id)) throw Error('Consumo sem identidade única.');
+      ids.add(c.id);
+      if (!valid(c.kcal)) throw Error('Calorias do consumo indisponíveis ou inválidas.');
+      total = sum(total, c.kcal);
+      if (c.minuto == null) { unplaced = sum(unplaced, c.kcal); continue; }
+      if (!minute(c.minuto) || c.minuto === 1440) throw Error('Horário de consumo inválido.');
+      const g = grouped.get(c.minuto) || { minuto:c.minuto, kcal:0, itens:[] };
+      g.kcal = sum(g.kcal, c.kcal); g.itens.push(c); grouped.set(c.minuto, g);
+    }
+    let accumulated = 0;
+    const real = [...grouped.values()].sort((a,b) => a.minuto-b.minuto).map(g => ({...g, acumulado: accumulated = sum(accumulated,g.kcal)}));
+    const choices = new Set();
+    const plan = d.plano.filter(p => {
+      if ((p.grupo || p.condicional) && typeof p.aplicavel !== 'boolean') throw Error('Alternativa ou condição não resolvida.');
+      if (p.aplicavel === false) return false;
+      if (p.grupo) { if (choices.has(p.grupo)) throw Error('Alternativas simultâneas no mesmo grupo.'); choices.add(p.grupo); }
+      return true;
+    }).map(p => {
+      if (!valid(p.kcal) || !minute(p.inicio) || !minute(p.fim) || p.inicio > p.fim) throw Error('Alocação planejada inválida.');
+      return {...p};
+    }).sort((a,b) => a.inicio-b.inicio || a.fim-b.fim);
+    for (let i=1;i<plan.length;i++) if (plan[i].inicio < plan[i-1].fim) throw Error('Intervalos planejados sobrepostos.');
+    let reference = 0; for (const p of plan) { reference = sum(reference,p.kcal); p.acumulado = reference; }
+    const times = [...real.map(r=>r.minuto),...plan.map(p=>p.inicio)];
+    const start = Math.min(minute(d.inicio) && d.inicio < 1440 ? d.inicio : 360, ...times);
+    const end = Math.max(minute(d.fim) && d.fim > start ? d.fim : 1440, ...real.map(r=>r.minuto), ...plan.map(p=>p.fim));
+    const goal = valid(d.meta) && d.meta > 0 ? d.meta : null;
+    return {real, plan, total, unplaced, reference, start, end, goal, max:Math.max(1,total,reference,goal || 0)};
+  }
+  return {calculate};
+})();
+</script>
+<script id="view">
+(() => {
+ const $ = id => document.getElementById(id), ns='http://www.w3.org/2000/svg';
+ const fmt = n => new Intl.NumberFormat('pt-BR',{maximumFractionDigits:6}).format(n);
+ const time = n => `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+ const svg = (tag,attrs,parent) => { const e=document.createElementNS(ns,tag); for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v); parent.appendChild(e); return e; };
+ const label = (parent,x,y,value,anchor='middle') => { const e=svg('text',{x,y,'text-anchor':anchor},parent); e.textContent=value; };
+ function showMetric(id, value, unit, estimated) {
+  const suffix=document.createElement('small');
+  suffix.textContent=unit;
+  $(id).replaceChildren((estimated ? '~' : '')+fmt(value)+' ', suffix);
+ }
+ function showExercise(d) {
+  const list=$('activities');
+  list.replaceChildren();
+  for (const activity of d.exercicios || []) {
+   const row=document.createElement('li'), name=document.createElement('span'), energy=document.createElement('strong');
+   row.className='row activity';
+   name.textContent=activity.nome;
+   const unit=activity.tipoGasto==='ativo' ? 'kcal ativas' : activity.tipoGasto==='total' ? 'kcal totais' : 'kcal';
+   energy.textContent=validMargin(activity.kcal)
+    ? (activity.estimado ? '~' : '')+fmt(activity.kcal)+' '+unit
+    : 'Gasto não informado';
+   row.append(name,energy);
+   list.appendChild(row);
+  }
+  $('exercise').hidden=!list.childElementCount;
+  $('adjustment').textContent=d.ajustePlano || 'Gasto apresentado à parte da ingestão.';
+ }
+ function render(d) {
+  const m=CurvaS.calculate(d), g=$('drawing'); g.replaceChildren(); $('events').replaceChildren();
+  const x=t=>62+(t-m.start)/(m.end-m.start)*562, y=v=>235-v/m.max*190;
+  for(let i=0;i<=4;i++){ const v=m.max*i/4, yy=y(v); svg('line',{x1:62,y1:yy,x2:624,y2:yy,class:'grid'},g); label(g,56,yy+5,fmt(v),'end'); }
+  for(let i=0;i<=4;i++){ const t=Math.round(m.start+(m.end-m.start)*i/4); label(g,x(t),255,time(t)); }
+  label(g,62,21,'kcal','start');
+  const showPlan=d.referencia !== 'indisponivel' && m.plan.length>0;
+  $('chart').hidden=!showPlan && !m.real.length;
+  $('real-key').hidden=!m.real.length;
+  $('plan-key').hidden=!showPlan;
+  if(showPlan) {
+   let points=`${x(m.start)},${y(0)}`, prev=0;
+   for(const p of m.plan){ points+=` ${x(p.inicio)},${y(prev)} ${x(p.fim)},${y(p.acumulado)}`; prev=p.acumulado; }
+   points+=` ${x(m.end)},${y(prev)}`; svg('polyline',{points,class:'planline'},g);
+  }
+  if(m.real.length) {
+   let points=`${x(m.start)},${y(0)}`, prev=0;
+   for(const p of m.real){ points+=` ${x(p.minuto)},${y(prev)} ${x(p.minuto)},${y(p.acumulado)}`; prev=p.acumulado; }
+   svg('polyline',{points,class:'real'},g);
+   for(const [i,p] of m.real.entries()){ const dot=svg('circle',{cx:x(p.minuto),cy:y(p.acumulado),r:i===m.real.length-1?6:4,class:'dot'},g); const title=svg('title',{},dot); title.textContent=`${time(p.minuto)}: ${p.itens.map(c=>c.nome || 'Consumo').join(', ')}; +${fmt(p.kcal)} kcal; acumulado ${fmt(p.acumulado)} kcal`; }
+  }
+  const add = s => { const li=document.createElement('li'); li.textContent=s; $('events').appendChild(li); };
+  for(const p of m.real) add(`${time(p.minuto)}${p.itens.some(c=>c.estimado) ? ' (horário aproximado)' : ''}: ${p.itens.map(c=>c.nome || 'Consumo').join(', ')} — +${fmt(p.kcal)} kcal; acumulado ${fmt(p.acumulado)} kcal.`);
+  for(const p of m.plan) add(`${time(p.inicio)}${p.inicio!==p.fim?'–'+time(p.fim):''}${p.estimado?' (horário estimado)':''}: ${p.nome || 'Refeição planejada'} — ${fmt(p.kcal)} kcal; acumulado previsto ${fmt(p.acumulado)} kcal.`);
+  if(!m.real.length && !m.plan.length) add('Sem eventos com horário disponível.');
+  $('heading').textContent=d.fechamento ? 'Fechamento do dia' : 'Parcial do dia';
+  $('date').dateTime=d.data || '';
+  $('date').textContent=(d.data || '').split('-').reverse().join('/');
+  $('intake-label').textContent=d.incompleto || d.historicoIndisponivel ? 'Subtotal conhecido' : 'Calorias ingeridas';
+  const unknownIntake=!d.consumos.length && (d.historicoIndisponivel || d.incompleto);
+  if (unknownIntake) $('summary').textContent='Indisponível';
+  else showMetric('summary',m.total,'kcal',d.ingestaoEstimada);
+  const nutrient=d.nutriente;
+  $('nutrient').hidden=!(nutrient && nutrient.nome && nutrient.unidade && validMargin(nutrient.valor));
+  if (!$('nutrient').hidden) {
+   $('nutrient-label').textContent=nutrient.nome;
+   showMetric('nutrient-value',nutrient.valor,nutrient.unidade,nutrient.estimado);
+   $('nutrient-note').textContent=nutrient.situacao || '';
+  }
+  $('bar').hidden=!m.goal || !!d.historicoIndisponivel || !!unknownIntake;
+  $('progress').textContent=m.goal ? 'Meta alimentar de '+fmt(m.goal)+' kcal' : 'Sem meta alimentar pontual disponível.';
+  $('difference').textContent='';
+  const signals={'Ótimo':'🟢',Bom:'🟢',Alerta:'🟡',Ruim:'🔴',BOFETADA:'👋'};
+  $('concept').textContent=signals[d.conceito] ? (d.fechamento ? 'Nota do dia' : 'Nota da parcial')+' · '+signals[d.conceito]+' '+d.conceito : '';
+  showExercise(d);
+  if(!$('bar').hidden) {
+   const percent=m.total/m.goal*100; $('fill').style.width=Math.min(100,percent)+'%';
+   $('fill').className='fill '+({Bom:'good','Ótimo':'good',Alerta:'warn',Ruim:'bad',BOFETADA:'bad'}[d.conceito] || '');
+   $('bar').setAttribute('aria-valuenow',Math.min(100,percent)); $('bar').setAttribute('aria-valuetext',`${fmt(percent)}% da meta`);
+   const difference=Math.round(Math.abs(m.goal-m.total)*1000000)/1000000;
+   $('progress').textContent=`${fmt(Math.round(percent*10)/10)}% da meta de ${fmt(m.goal)} kcal`;
+   const delta=(d.ingestaoEstimada ? '~' : '')+fmt(difference)+' kcal';
+   $('difference').textContent=d.incompleto ? 'Saldo não determinado' : difference===0 ? 'Meta atingida' : m.total<m.goal ? 'Restam '+delta : delta+' acima';
+  }
+  let notes=[]; if(d.referencia==='indisponivel') notes.push('Distribuição do plano indisponível.'); if(d.referencia==='provisoria') notes.push('Referência provisória estimada; não é prescrição.');
+  if(m.unplaced) notes.push(`${fmt(m.unplaced)} kcal sem horário: incluídas no total, mas não posicionadas na linha.`);
+  if(d.incompleto) notes.push('Há consumo ou calorias pendentes; o total é provisório.'); if(d.historicoIndisponivel) notes.push('Histórico diário não conferido.');
+  if(d.margemFlexivel != null && validMargin(d.margemFlexivel)) notes.push(`Margem flexível configurada: ${fmt(d.margemFlexivel)} kcal.`);
+  if(!m.real.length) notes.push('Sem consumo com horário para traçar a curva.');
+  if(d.observacao) notes.push(d.observacao); $('notes').textContent=notes.join(' ');
+  $('chart-description').textContent=`${m.real.length ? 'Último ponto com horário: '+time(m.real.at(-1).minuto)+', '+fmt(m.real.at(-1).acumulado)+' kcal.' : 'Nenhum consumo com horário.'} ${d.referencia==='indisponivel'?'Referência indisponível.':'Referência exibida até '+time(m.end)+', '+fmt(m.reference)+' kcal.'} ${notes.join(' ')}`;
+  $('ack').hidden=true;
+  $('help').hidden=!!d.explicacaoVista; $('help-button').setAttribute('aria-expanded',String(!$('help').hidden));
+  return m;
+ }
+ function validMargin(n){return typeof n==='number' && Number.isFinite(n) && n>=0}
+ $('help-button').addEventListener('click',()=>{ $('help').hidden=!$('help').hidden; $('help-button').setAttribute('aria-expanded',String(!$('help').hidden)); });
+ $('dismiss').addEventListener('click',()=>{ $('help').hidden=true; $('help-button').setAttribute('aria-expanded','false'); $('ack').hidden=false; });
+ try { render(JSON.parse($('data').textContent)); } catch(e) { $('summary').textContent='Não foi possível apresentar o gráfico: '+e.message; $('bar').hidden=true; }
+ window.aiNutriCurvaS={render};
+})();
+</script>
+</body>
+</html>

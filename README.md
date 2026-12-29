@@ -5,6 +5,14 @@ Envie para o(a) nutri o relatório da sua alimentação com as notas dadas pela 
 
 Em construção
 
+## Um pouquinho do aiNutri no dia a dia
+
+Uma banana também conta! Neste exemplo real de uso, o aiNutri estimou os nutrientes, atualizou o diário alimentar e mostrou como estava o acompanhamento do dia.
+
+<img src="docs/images/ainutri-registro-banana.png" alt="Exemplo real de registro de uma banana no aiNutri, com estimativa de nutrientes e resumo parcial do dia" width="360">
+
+Cada acompanhamento é pessoal: os valores e as metas da imagem são apenas um exemplo. Ficou com vontade de conhecer? Veja abaixo [como instalar e usar](#como-instalar-e-usar).
+
 ## Como instalar e usar
 
 Primeiro, baixe o arquivo do aiNutri:
