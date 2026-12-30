@@ -46,6 +46,29 @@ document.getElementById('subject').addEventListener('load', () => {
   ok(!doc.getElementById('exercise').hidden);
  });
  test('IDs duplicados e valores desconhecidos são rejeitados',()=>{const d=base();d.consumos=[event('a',480,1),event('a',500,1)];let n=0;try{run(d)}catch(e){n++}d.consumos=[event('b',480,null)];try{run(d)}catch(e){n++}eq(n,2);});
+ test('Dieta por porções sem horas nem meta usa o cartão e acumula por refeição',()=>{
+  const d=base();d.meta=null;
+  d.plano=[{nome:'Café',kcal:350,kcalEstimada:true},{nome:'Almoço',kcal:550},{nome:'Jantar',kcal:500}];
+  d.consumos=[{...event('café',null,280),refeicao:'Café'},{...event('almoço',750,420),refeicao:'Almoço'}];
+  const m=run(d);eq(m.reference,1400);eq(m.mealReal.at(-1).acumulado,700);
+  ok(doc.querySelector('.planline'));ok(doc.querySelector('.real'));
+  ok(doc.getElementById('drawing').textContent.includes('Almoço'));ok(!doc.getElementById('drawing').textContent.includes(':'));
+  ok(doc.getElementById('events').textContent.includes('acumulado previsto ~900 kcal'));
+  ok(doc.getElementById('bar').hidden);ok(doc.getElementById('summary').textContent.includes('700'));
+ });
+ test('Horários parciais e consumo sem associação preservam o previsto e a ingestão',()=>{
+  const d=base();d.plano=[{nome:'Café',inicio:480,fim:480,kcal:350},{nome:'Almoço',kcal:550}];
+  d.consumos=[event('fruta',500,100)];const m=run(d);
+  eq(m.byMeal,true);eq(m.reference,900);ok(doc.querySelector('.planline'));ok(!doc.querySelector('.real'));
+  ok(doc.getElementById('summary').textContent.includes('100'));ok(!doc.getElementById('bar').hidden);
+  ok(doc.getElementById('events').textContent.includes('08:20'));
+ });
+ test('Sem dieta estimável o mesmo cartão mantém ingestão, curva real e treino',()=>{
+  const d=base();d.plano=[];d.referencia='indisponivel';d.consumos=[event('café',480,300)];
+  d.exercicios=[{nome:'Caminhada'}];run(d);
+  ok(doc.querySelector('main #exercise') && !doc.getElementById('exercise').hidden);
+  ok(!doc.querySelector('.planline'));ok(doc.querySelector('.real'));ok(!doc.getElementById('bar').hidden);
+ });
  const failures=output.filter(s=>s.startsWith('FAIL')).length;document.getElementById('result').textContent=output.join('\n')+`\n${failures} falha(s)`;document.body.dataset.status=failures?'fail':'pass';
 });
 </script></body></html>

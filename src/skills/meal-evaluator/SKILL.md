@@ -352,10 +352,10 @@ curta nesse formato, identificando a principal limitação. Manter a nota
 sustentada pelos dados disponíveis; não substituir a avaliação por um
 disclaimer genérico nem repetir ressalvas extensas a cada componente.
 
-Por fim, apresente a "parcial do dia" quando os registros estiverem disponíveis,
-informando as calorias conhecidas e, se relevante, algum macronutriente. Inclua
-meta calórica e saldo somente quando houver meta aplicável no plano disponível;
-sem ela, não invente nem calcule esses valores.
+Encaminhe a avaliação da parcial e seus dados à Core para compor o
+[painel diário padrão](../aiNutri-core/references/curva-s.md). A nota da
+refeição permanece separada da nota da parcial. Inclua meta calórica e saldo
+somente quando houver meta aplicável no plano disponível.
 
 Evitar relatórios extensos, salvo solicitação explícita.
 

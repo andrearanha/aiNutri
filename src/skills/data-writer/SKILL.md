@@ -86,6 +86,19 @@ as demais informações e os originais clínicos. Um hábito pertence ao perfil;
 não o transformar em ingestão de hoje. Um cadastro de alimento reutilizável
 não é outro consumo e deve manter sua porção de referência e origem.
 
+Para combinados e preferências duradouros de comunicação, apresentação do painel
+ou acompanhamento recebidos da Core, leia e atualize `profile.md` na pasta
+autorizada, preservando os demais dados. Registre o combinado de forma clara e
+recuperável, atualize ou remova a preferência correspondente quando solicitado
+e evite entradas duplicadas ou contraditórias. Crie o Markdown se estiver ausente
+e a criação estiver autorizada; uma falha de leitura não comprova ausência.
+Confirme a alteração pelo retorno da ferramenta ou pela releitura e devolva à
+Core o resultado e a pendência, sem afirmar sucesso em caso de falha ou incerteza.
+Se o conector não permitir gravar Markdown, use uma alternativa legível na mesma
+pasta autorizada conforme as regras abaixo e informe o destino real à Core para
+que seja recuperado nas próximas interações; não apresente a alternativa como
+uma atualização de `profile.md`.
+
 ### Alternativas para persistir informações e continuidade
 
 - Priorize o resultado autorizado e a recuperação futura dos dados, sem exigir um formato, arquivo ou operação específica. Use as ferramentas disponíveis para tentar alternativas seguras na mesma conta e pasta autorizadas; por exemplo, criar um documento nativo com o conteúdo legível quando a transferência do original não estiver disponível. Tente preservar também o original integral quando possível, sem presumir que uma alternativa é cópia fiel dele.

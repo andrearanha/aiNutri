@@ -37,7 +37,11 @@ Isso não dispensa a análise interna necessária à avaliação e ao registro.
 
 Em cada resposta de registro ou avaliação de refeição, apresente a parcial do
 dia, inclusive quando a gravação estiver pendente ou falhar, identificando a
-situação. Use o cartão ou sua alternativa textual conforme [suas regras](curva-s.md).
+situação. Use o [cartão HTML preenchido](curva-s.html) como primeira opção.
+Recorra à versão textual conforme os recursos de exibição da conversa e as
+[regras do painel](curva-s.md). Falta de horários ou kcal explícitas nunca
+determina o formato. Com meta diária, o previsto pode usar a participação estimada de cada refeição. Sem meta pontual, mostre o previsto pelas porções de cada
+refeição quando houver base.
 Na parcial e no fechamento, inclua sempre uma barra quando houver total
 calórico diário conhecido e meta energética diária pontual, positiva e
 aplicável no plano disponível. O preenchimento representa consumo ÷ meta,
@@ -55,7 +59,7 @@ um dia completo. Se não houver avaliação diária sustentada e atual, use barr
 neutra e não atribua conceito. Indique o conceito por texto quando houver;
 cor sozinha não comunica a avaliação.
 
-Use 10 segmentos: 🟩, 🟨 ou 🟥 preenchidos conforme o farol, e ⬜ para o
+Somente na versão textual, use 10 segmentos: 🟩, 🟨 ou 🟥 preenchidos conforme o farol, e ⬜ para o
 restante; para BOFETADA, use 🟥 e identifique 👋 **BOFETADA** em texto. Sem nota
 diária, use ◼ para preenchimento neutro e ◻ para o restante. Arredonde ao
 segmento mais próximo; um consumo positivo pode aparecer sem preenchimento
@@ -64,7 +68,7 @@ Todo o preenchimento tem uma única cor, definida pelo farol da parcial ou do di
 O trecho ainda não preenchido é apenas fundo neutro; nunca use uma segunda cor
 de farol para indicar saldo, ultrapassagem ou faixas de calorias. O excesso é
 mostrado em texto, com a barra cheia na única cor correspondente à avaliação.
-Quando a interface permitir, transforme a linha de segmentos em uma barra de progresso contínua, proporcional e colorida, sem expor HTML ou código ao usuário.
+No cartão HTML, use a barra contínua do próprio template.
 
 Sem meta pontual positiva, com meta apenas em faixa, ou sem total diário
 confiável, não construa uma barra proporcional nem invente denominador. Se a
@@ -75,7 +79,7 @@ explicitamente esse subtotal provisório, com a exclusão indicada; não apresen
 saldo definitivo. Em simulações, qualquer barra deve estar identificada como
 projeção e separada do consumo confirmado.
 
-## Exemplo fictício
+## Exemplo fictício da versão textual
 
 Contexto: consumo diário aproximado de 1.000 kcal, meta aplicável de 2.000 kcal,
 avaliação **da parcial** 🟢 Bom e gravação confirmada.

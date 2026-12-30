@@ -15,6 +15,8 @@ Cada acompanhamento é pessoal: os valores e as metas da imagem são apenas um e
 
 ## Como instalar e usar
 
+Nunca usou o aiNutri? Siga as instruções abaixo. Se já usa e quer uma versão mais recente, veja [como atualizar](#atualizar-o-ainutri-no-chatgpt).
+
 Primeiro, baixe o arquivo do aiNutri:
 
 1. Acesse a [versão mais recente do aiNutri](https://github.com/andrearanha/aiNutri/releases/latest).
@@ -55,3 +57,11 @@ O envio de arquivos compactados pode depender das permissões da conta ou do esp
    ![Tela de envio de plugin do Claude com a área para selecionar o arquivo](docs/images/claude-upload.png)
 
 5. Após a instalação, inicie uma conversa e peça: **Quero usar o aiNutri para configurar meu acompanhamento alimentar.**
+
+## Atualizar o aiNutri no ChatGPT
+
+1. Baixe o **aiNutri.zip** da [versão mais recente](https://github.com/andrearanha/aiNutri/releases/latest), sem descompactá-lo.
+2. No ChatGPT, abra **Plugins** e selecione o aiNutri que você já usa. Se aparecer **Upload new version** (enviar nova versão), escolha essa opção e envie o ZIP.
+3. Se essa opção não estiver disponível, adicione o novo ZIP seguindo os passos de [instalação no ChatGPT](#instalar-no-chatgpt). Depois de confirmar que a nova versão está disponível, desinstale a cópia anterior na área **Plugins** para evitar versões duplicadas.
+
+A opção de enviar uma nova versão depende das permissões e do espaço de trabalho. Adicionar um ZIP como novo plugin cria uma cópia separada, que não recebe atualizações automáticas. Consulte a [ajuda oficial do ChatGPT](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) para mais detalhes.
