@@ -40,6 +40,7 @@ Consulte os casos pertinentes ao tipo de interação. Estes exemplos usam dados 
 - Com 105 g de proteínas e mínimo diário de 100 g, usar “**Proteínas:** ~105 g · Mínimo diário atingido.”, sem classificar os 5 g acima do mínimo como excesso.
 - Se for necessário mencionar proteínas sem meta disponível, mostrar apenas a quantidade conhecida. Se houver item com proteína desconhecida, identificar a exclusão e não apresentar o valor restante como conferido.
 - Uma preferência por respostas curtas vale também no novo chat após leitura do perfil, mas não omite o feedback breve, a barra e o saldo quando houver dados. Se o usuário pedir “Explique a nota em detalhes”, explicar o necessário naquele turno, preservando a preferência habitual.
+- Se o usuário disser “Daqui em diante, chame a parcial de meu status diário”, aplique a preferência de apresentação e encaminhe a atualização do perfil para gravação na pasta autorizada. Após confirmação, recupere-a também em outro chat; se não for possível confirmar a gravação, informe que o combinado pode não persistir. Um pedido de detalhes apenas para aquela resposta não altera o perfil.
 - Se a avaliação retornar “🟡 **Alerta leve** — Desvio pontual que merece atenção.”, preservar essa descrição na resposta. Ao salvar, o conceito continua `Alerta`; a qualificação integra a justificativa.
 
 ## 2. Intenção e pergunta na mesma mensagem
